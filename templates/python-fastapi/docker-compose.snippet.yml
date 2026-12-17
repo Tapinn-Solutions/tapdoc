@@ -1,0 +1,32 @@
+# Compose fragment for tapdoc — copy to apps/<slug>/docker-compose.yml
+
+services:
+  APP_SLUG-api:
+    build:
+      context: ${APP_REPO}
+      dockerfile: Dockerfile
+    image: local/APP_SLUG-api:latest
+    restart: unless-stopped
+    mem_limit: 320m
+    env_file:
+      - ../../stack/env/APP_SLUG.env
+    networks:
+      - proxy_public
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy_public
+      - traefik.http.routers.APP_SLUG.rule=Host(`CHANGE_DOMAIN`)
+      - traefik.http.routers.APP_SLUG.entrypoints=websecure
+      - traefik.http.routers.APP_SLUG.tls.certresolver=le
+      - traefik.http.routers.APP_SLUG.middlewares=secure-headers@file
+      - traefik.http.services.APP_SLUG.loadbalancer.server.port=8000
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+networks:
+  proxy_public:
+    external: true

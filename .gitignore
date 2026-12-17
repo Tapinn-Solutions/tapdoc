@@ -1,0 +1,17 @@
+apps/*
+!apps/.gitkeep
+!apps/db-admin/
+
+stack/env/*
+!stack/env/.gitkeep
+
+**/.env
+!**/.env.example
+acme.json
+basic-auth.yml
+
+infra/proxy/acme.json
+infra/proxy/dynamic/basic-auth.yml
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+# Master stack — includes app fragments. Run from this directory:
+#   cd /srv/repos/tapdoc/stack && docker compose up -d
+name: production-stack
+
+include:
+  - path: ../apps/db-admin/docker-compose.yml

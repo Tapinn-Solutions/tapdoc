@@ -1,0 +1,18 @@
+# Copy to /srv/infra/proxy/dynamic/basic-auth.yml on the VPS (NOT committed with real passwords).
+#
+# Generate hash (on VPS):
+#   sudo apt install -y apache2-utils
+#   htpasswd -nbB dbadmin 'YOUR_STRONG_PASSWORD'
+#
+# Or run:
+#   bash /srv/repos/tapdoc/scripts/setup-db-admin-auth.sh 'YOUR_STRONG_PASSWORD'
+#
+# IMPORTANT: File provider requires single $ signs only (not $$).
+# Docker Compose label escaping ($$) does NOT apply here — use setup-db-admin-auth.sh.
+
+http:
+  middlewares:
+    db-admin-auth:
+      basicAuth:
+        users:
+          - "dbadmin:REPLACE_WITH_htpasswd_output"

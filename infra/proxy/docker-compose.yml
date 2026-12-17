@@ -1,0 +1,38 @@
+# Traefik edge — run from /srv/infra/proxy
+#   cd /srv/infra/proxy && docker compose up -d
+#
+# Prerequisite: docker network create proxy_public
+# Sync config from repo: bash /srv/repos/tapdoc/scripts/sync-proxy.sh
+#
+# Cloudflare DNS-01 (wildcard certs): create /srv/infra/proxy/.env with:
+#   CF_DNS_API_TOKEN=...   # Zone:DNS:Edit scoped to your zone only
+
+name: edge-proxy
+
+services:
+  traefik:
+    image: traefik:v3.6.2
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN:-}
+    networks:
+      - proxy_public
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./acme.json:/letsencrypt/acme.json
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+    mem_limit: 96m
+
+networks:
+  proxy_public:
+    external: true

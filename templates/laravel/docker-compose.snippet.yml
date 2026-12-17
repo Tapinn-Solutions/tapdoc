@@ -1,0 +1,44 @@
+# Compose fragment for tapdoc — copy to apps/<slug>/docker-compose.yml
+# Replace APP_SLUG, CHANGE_DOMAIN, and set APP_REPO in stack/.env
+
+services:
+  APP_SLUG-web:
+    build:
+      context: ${APP_REPO}
+      dockerfile: Dockerfile.prod
+    image: local/APP_SLUG-web:latest
+    restart: unless-stopped
+    mem_limit: 320m
+    env_file:
+      - ../../stack/env/APP_SLUG.env
+    networks:
+      - proxy_public
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy_public
+      - traefik.http.routers.APP_SLUG.rule=Host(`CHANGE_DOMAIN`)
+      - traefik.http.routers.APP_SLUG.entrypoints=websecure
+      - traefik.http.routers.APP_SLUG.tls.certresolver=le
+      - traefik.http.routers.APP_SLUG.middlewares=secure-headers@file
+      - traefik.http.services.APP_SLUG.loadbalancer.server.port=80
+
+  APP_SLUG-worker:
+    image: local/APP_SLUG-web:latest
+    restart: unless-stopped
+    mem_limit: 128m
+    env_file:
+      - ../../stack/env/APP_SLUG.env
+    command:
+      - php
+      - artisan
+      - queue:work
+      - redis
+      - --sleep=3
+      - --tries=3
+      - --max-time=3600
+    networks:
+      - proxy_public
+
+networks:
+  proxy_public:
+    external: true

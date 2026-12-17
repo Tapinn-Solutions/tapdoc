@@ -1,0 +1,29 @@
+# Compose fragment for tapdoc — copy to apps/<slug>/docker-compose.yml
+# Requires Next.js output: 'standalone' in next.config.
+
+services:
+  APP_SLUG-web:
+    build:
+      context: ${APP_REPO}
+      dockerfile: Dockerfile
+    image: local/APP_SLUG-web:latest
+    restart: unless-stopped
+    mem_limit: 384m
+    env_file:
+      - ../../stack/env/APP_SLUG.env
+    environment:
+      PORT: "3000"
+    networks:
+      - proxy_public
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy_public
+      - traefik.http.routers.APP_SLUG.rule=Host(`CHANGE_DOMAIN`)
+      - traefik.http.routers.APP_SLUG.entrypoints=websecure
+      - traefik.http.routers.APP_SLUG.tls.certresolver=le
+      - traefik.http.routers.APP_SLUG.middlewares=secure-headers@file
+      - traefik.http.services.APP_SLUG.loadbalancer.server.port=3000
+
+networks:
+  proxy_public:
+    external: true
